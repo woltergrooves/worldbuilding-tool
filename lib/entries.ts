@@ -3,10 +3,12 @@ import type { Db } from "./db/client";
 import {
   entries,
   entryLinks,
+  texts,
   type Entry,
   type EntryKind,
   type EntryStatus,
 } from "./db/schema";
+import type { Dated } from "./dates";
 import { parseLinks, rewriteLinks } from "./links";
 import { slugify, uniqueSlug } from "./slug";
 
@@ -17,14 +19,16 @@ export type EntryInput = {
   title: string;
   body?: string;
   status?: EntryStatus;
-};
+} & Partial<Dated>;
 
-export type EntryPatch = Partial<{
-  kind: EntryKind;
-  title: string;
-  body: string;
-  status: EntryStatus;
-}>;
+export type EntryPatch = Partial<
+  {
+    kind: EntryKind;
+    title: string;
+    body: string;
+    status: EntryStatus;
+  } & Dated
+>;
 
 async function takenSlugs(ex: Executor, worldId: string, exceptId?: string): Promise<Set<string>> {
   const rows = await ex
@@ -55,6 +59,10 @@ export async function createEntry(db: Db, worldId: string, input: EntryInput): P
         slug,
         body: input.body ?? "",
         status: input.status ?? "concept",
+        eraId: input.eraId,
+        year: input.year,
+        endEraId: input.endEraId,
+        endYear: input.endYear,
       })
       .returning();
     await syncLinks(tx, entry);
@@ -64,7 +72,7 @@ export async function createEntry(db: Db, worldId: string, input: EntryInput): P
 
 /**
  * Update an entry. When the title change gives it a new slug, links to it in the
- * other entries of the same world are rewritten so they keep working.
+ * other entries and Library texts of the same world are rewritten so they keep working.
  */
 export async function updateEntry(db: Db, entryId: string, patch: EntryPatch): Promise<Entry> {
   return db.transaction(async (tx) => {
@@ -98,6 +106,17 @@ export async function updateEntry(db: Db, entryId: string, patch: EntryPatch): P
         await syncLinks(tx, { ...ref, body: rewritten });
       }
       body = rewriteLinks(body, cur.slug, newTarget);
+
+      const library = await tx
+        .select({ id: texts.id, body: texts.body })
+        .from(texts)
+        .where(eq(texts.worldId, cur.worldId));
+      for (const text of library) {
+        const rewritten = rewriteLinks(text.body, cur.slug, newTarget);
+        if (rewritten !== text.body) {
+          await tx.update(texts).set({ body: rewritten }).where(eq(texts.id, text.id));
+        }
+      }
     }
 
     const [updated] = await tx
@@ -108,6 +127,11 @@ export async function updateEntry(db: Db, entryId: string, patch: EntryPatch): P
         body,
         kind: patch.kind ?? cur.kind,
         status: patch.status ?? cur.status,
+        // undefined leaves a date alone, null clears it.
+        eraId: patch.eraId,
+        year: patch.year,
+        endEraId: patch.endEraId,
+        endYear: patch.endYear,
         updatedAt: new Date(),
       })
       .where(eq(entries.id, entryId))
@@ -164,6 +188,16 @@ export async function getBacklinks(
     .innerJoin(entries, eq(entryLinks.fromId, entries.id))
     .where(and(eq(entryLinks.worldId, worldId), eq(entryLinks.toSlug, slug), ne(entries.slug, slug)))
     .orderBy(asc(sql`lower(${entries.title})`));
+}
+
+/** Slugs of the entries that link to this one, or that it links to. */
+export async function relatedSlugs(db: Db, worldId: string, slug: string): Promise<Set<string>> {
+  const rows = await db
+    .select({ from: entries.slug, to: entryLinks.toSlug })
+    .from(entryLinks)
+    .innerJoin(entries, eq(entryLinks.fromId, entries.id))
+    .where(and(eq(entryLinks.worldId, worldId), or(eq(entryLinks.toSlug, slug), eq(entries.slug, slug))));
+  return new Set([slug, ...rows.map((r) => (r.from === slug ? r.to : r.from))]);
 }
 
 /** Which of these slugs exist as entries in the world. */

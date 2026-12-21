@@ -6,6 +6,8 @@ import {
   type EntryKind,
   type EntryStatus,
 } from "../db/schema";
+import { parseDateFields, type Dated } from "../dates";
+import { listEras } from "../eras";
 import { createEntry, getEntryById, updateEntry } from "../entries";
 
 export async function saveEntryFromForm(
@@ -24,7 +26,16 @@ export async function saveEntryFromForm(
   const status = String(formData.get("status") ?? "concept");
   if (!(ENTRY_STATUSES as readonly string[]).includes(status)) return { error: "Choose a status" };
 
+  // The date fields are only in the form once the world has eras.
+  let date: Partial<Dated> = {};
+  if (formData.has("year")) {
+    const parsed = parseDateFields(formData, await listEras(db, worldId));
+    if ("error" in parsed) return parsed;
+    date = parsed.date;
+  }
+
   const input = {
+    ...date,
     title,
     kind: kind as EntryKind,
     status: status as EntryStatus,

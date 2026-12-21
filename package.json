@@ -12,7 +12,11 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
+    "@fontsource-variable/alegreya": "^5.3.1",
+    "@fontsource-variable/grenze-gotisch": "^5.3.1",
+    "@fontsource/alegreya-sans": "^5.3.1",
     "@neondatabase/serverless": "^1.2.2",
+    "ai": "^7.1.16",
     "drizzle-orm": "^0.45.4",
     "jose": "^6.3.1",
     "jszip": "^3.10.2",
@@ -20,7 +24,8 @@
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1"
+    "remark-gfm": "^4.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",

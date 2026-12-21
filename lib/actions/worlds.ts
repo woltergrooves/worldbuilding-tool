@@ -1,11 +1,10 @@
 import type { Db } from "../db/client";
 import { LORE_LANGUAGES, type LoreLanguage, type World } from "../db/schema";
-import { createWorld } from "../worlds";
+import { createWorld, updateWorld } from "../worlds";
 
-export async function createWorldFromForm(
-  db: Db,
+function readWorldForm(
   formData: FormData,
-): Promise<{ error: string } | { world: World }> {
+): { error: string } | { name: string; loreLanguage: LoreLanguage } {
   const name = String(formData.get("name") ?? "").trim();
   if (!name) return { error: "Name is required" };
   if (name.length > 80) return { error: "Name must be 80 characters or fewer" };
@@ -13,5 +12,25 @@ export async function createWorldFromForm(
   const loreLanguage = (LORE_LANGUAGES as readonly string[]).includes(raw)
     ? (raw as LoreLanguage)
     : "en";
-  return { world: await createWorld(db, { name, loreLanguage }) };
+  return { name, loreLanguage };
+}
+
+export async function createWorldFromForm(
+  db: Db,
+  formData: FormData,
+): Promise<{ error: string } | { world: World }> {
+  const input = readWorldForm(formData);
+  if ("error" in input) return input;
+  return { world: await createWorld(db, input) };
+}
+
+export async function updateWorldFromForm(
+  db: Db,
+  worldId: string,
+  formData: FormData,
+): Promise<{ error?: string }> {
+  const input = readWorldForm(formData);
+  if ("error" in input) return input;
+  await updateWorld(db, worldId, input);
+  return {};
 }

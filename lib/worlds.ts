@@ -24,3 +24,16 @@ export async function getWorldBySlug(db: Db, slug: string): Promise<World | null
   const [world] = await db.select().from(worlds).where(eq(worlds.slug, slug)).limit(1);
   return world ?? null;
 }
+
+/** Rename a world or change its lore language. The address (slug) stays the same. */
+export async function updateWorld(
+  db: Db,
+  id: string,
+  patch: { name: string; loreLanguage: LoreLanguage },
+): Promise<void> {
+  await db.update(worlds).set(patch).where(eq(worlds.id, id));
+}
+
+export async function deleteWorld(db: Db, id: string): Promise<void> {
+  await db.delete(worlds).where(eq(worlds.id, id));
+}

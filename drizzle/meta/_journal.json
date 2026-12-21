@@ -8,6 +8,13 @@
       "when": 1797816569540,
       "tag": "0000_acoustic_genesis",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797870001199,
+      "tag": "0001_fase_2_5",
+      "breakpoints": true
     }
   ]
 }

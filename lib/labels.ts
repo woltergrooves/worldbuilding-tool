@@ -1,4 +1,4 @@
-import type { EntryKind, EntryStatus } from "./db/schema";
+import type { EntryKind, EntryStatus, TextForm } from "./db/schema";
 
 export const KIND_LABEL: Record<EntryKind, string> = {
   people: "People",
@@ -28,4 +28,13 @@ export const STATUS_LABEL: Record<EntryStatus, string> = {
   canon: "Canon",
   concept: "Draft",
   apocrypha: "Apocrypha",
+};
+
+export const FORM_LABEL: Record<TextForm, string> = {
+  chronicle: "Chronicle",
+  letter: "Letter",
+  sermon: "Sermon",
+  folktale: "Folktale",
+  pamphlet: "Propaganda pamphlet",
+  travelogue: "Travel account",
 };
