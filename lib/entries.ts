@@ -192,3 +192,15 @@ export async function searchEntries(db: Db, worldId: string, q: string): Promise
     )
     .orderBy(desc(ilike(entries.title, pattern)), asc(sql`lower(${entries.title})`));
 }
+
+/** ~`len` characters of the body around the first match of `q`, with … where trimmed. */
+export function snippet(body: string, q: string, len = 140): string {
+  const flat = body.replace(/\s+/g, " ").trim();
+  if (flat.length <= len) return flat;
+  const term = q.trim().toLowerCase();
+  const at = term ? flat.toLowerCase().indexOf(term) : -1;
+  let start = at < 0 ? 0 : Math.max(0, at - Math.floor((len - term.length) / 2));
+  const end = Math.min(flat.length, start + len);
+  start = Math.max(0, end - len);
+  return (start > 0 ? "…" : "") + flat.slice(start, end).trim() + (end < flat.length ? "…" : "");
+}
