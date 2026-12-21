@@ -6,6 +6,11 @@ export const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
 const encoder = new TextEncoder();
 
+/** Login is only enforced when OWNER_PASSWORD is set. Without it the app is open. */
+export function loginRequired(): boolean {
+  return Boolean(process.env.OWNER_PASSWORD);
+}
+
 /** Constant-time comparison against OWNER_PASSWORD. False when it is unset. */
 export function checkPassword(input: string): boolean {
   const expected = process.env.OWNER_PASSWORD;

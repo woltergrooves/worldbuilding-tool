@@ -1,8 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
+import { SESSION_COOKIE, loginRequired, verifySessionToken } from "@/lib/auth";
 
 export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+  if (!loginRequired()) {
+    return pathname === "/login"
+      ? NextResponse.redirect(new URL("/", req.url))
+      : NextResponse.next();
+  }
   if (pathname === "/login") return NextResponse.next();
 
   if (await verifySessionToken(req.cookies.get(SESSION_COOKIE)?.value)) {

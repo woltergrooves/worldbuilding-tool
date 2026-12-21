@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { loginRequired } from "@/lib/auth";
 import { hasSession } from "@/lib/session";
 import { logout } from "./login/actions";
 import "./globals.css";
@@ -7,6 +8,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "Codex", template: "%s · Codex" },
   description: "A private archive for the worlds you build.",
+  robots: { index: false, follow: false },
   appleWebApp: { capable: true, title: "Codex", statusBarStyle: "black-translucent" },
 };
 
@@ -21,7 +23,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const signedIn = await hasSession();
+  const signedIn = loginRequired() && (await hasSession());
   return (
     <html lang="en">
       <body>
