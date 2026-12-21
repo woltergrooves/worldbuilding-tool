@@ -23,7 +23,10 @@ export function explain(error: unknown): string {
   const cause = (error as { lastError?: unknown })?.lastError ?? error;
   const status = (cause as { statusCode?: number } | null)?.statusCode;
   const message = cause instanceof Error ? cause.message : "";
-  if (status === 402 || /credit|billing|payment|\bcard\b/i.test(message)) {
+  if (/\bcard\b/i.test(message)) {
+    return "The AI needs a card on your Vercel account before it starts. Add one under AI Gateway in Vercel, then try again.";
+  }
+  if (status === 402 || /credit|billing|payment/i.test(message)) {
     return "The AI has no credit left. Add credit under AI Gateway in Vercel, then try again.";
   }
   if (status === 401 || status === 403) {

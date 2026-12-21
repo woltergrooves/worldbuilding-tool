@@ -91,5 +91,8 @@ test("a refused request is explained and does not count", async () => {
   });
   expect(res).toEqual({ error: expect.stringContaining("no credit") });
   expect(await usedToday(db)).toBe(0);
+  expect(
+    explain(Object.assign(new Error("To use free AI Gateway credit, add a credit card"), { statusCode: 403 })),
+  ).toContain("needs a card");
   expect(explain({ lastError: { statusCode: 429 } })).toContain("busy");
 });
