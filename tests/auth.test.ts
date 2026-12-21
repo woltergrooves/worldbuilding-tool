@@ -45,3 +45,16 @@ test("safeNext only allows same-origin paths", () => {
   expect(safeNext(null)).toBe("/");
   expect(safeNext("/login")).toBe("/");
 });
+
+test("without SESSION_SECRET the key is derived from password + database url", async () => {
+  delete process.env.SESSION_SECRET;
+  process.env.DATABASE_URL = "postgres://u:long-random@host/db";
+  const token = await createSessionToken();
+  expect(await verifySessionToken(token)).toBe(true);
+  process.env.OWNER_PASSWORD = "changed";
+  expect(await verifySessionToken(token)).toBe(false);
+  process.env.OWNER_PASSWORD = "correct horse";
+  delete process.env.DATABASE_URL;
+  expect(await verifySessionToken(token)).toBe(false);
+  await expect(createSessionToken()).rejects.toThrow();
+});

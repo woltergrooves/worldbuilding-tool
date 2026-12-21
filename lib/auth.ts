@@ -17,14 +17,27 @@ export function checkPassword(input: string): boolean {
   return diff === 0;
 }
 
-function secret(): Uint8Array | null {
-  const value = process.env.SESSION_SECRET;
-  return value ? encoder.encode(value) : null;
+/**
+ * Signing key for sessions. SESSION_SECRET when set; otherwise derived from the
+ * owner password and the database URL (which carries a long random password), so
+ * no extra secret is needed and changing the password signs every device out.
+ */
+async function secret(): Promise<Uint8Array | null> {
+  const explicit = process.env.SESSION_SECRET;
+  if (explicit) return encoder.encode(explicit);
+  const password = process.env.OWNER_PASSWORD;
+  const database = process.env.DATABASE_URL;
+  if (!password || !database) return null;
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    encoder.encode(`wb-session\n${password}\n${database}`),
+  );
+  return new Uint8Array(digest);
 }
 
 export async function createSessionToken(expiresInSeconds = SESSION_MAX_AGE): Promise<string> {
-  const key = secret();
-  if (!key) throw new Error("SESSION_SECRET is not set");
+  const key = await secret();
+  if (!key) throw new Error("No session key: set OWNER_PASSWORD and DATABASE_URL");
   const now = Math.floor(Date.now() / 1000);
   return new SignJWT({ owner: true })
     .setProtectedHeader({ alg: "HS256" })
@@ -34,7 +47,7 @@ export async function createSessionToken(expiresInSeconds = SESSION_MAX_AGE): Pr
 }
 
 export async function verifySessionToken(token?: string): Promise<boolean> {
-  const key = secret();
+  const key = await secret();
   if (!key || !token) return false;
   try {
     const { payload } = await jwtVerify(token, key, { algorithms: ["HS256"] });

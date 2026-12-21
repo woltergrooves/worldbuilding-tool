@@ -22,7 +22,7 @@ Design and plans live in `docs/superpowers/`.
 | --- | --- |
 | `DATABASE_URL` | Postgres connection string (Neon, added through the Vercel Marketplace) |
 | `OWNER_PASSWORD` | The one password that opens the app. Make it long; set it yourself in Vercel. |
-| `SESSION_SECRET` | 32+ random bytes (`openssl rand -base64 32`). Changing it signs everyone out. |
+| `SESSION_SECRET` | Optional. Without it the session key is derived from the password and the database URL; changing the password signs every device out. |
 
 ## Deploying (Vercel)
 
