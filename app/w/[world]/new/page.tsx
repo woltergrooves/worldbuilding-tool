@@ -1,8 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EntryForm } from "@/components/EntryForm";
 import { getDb } from "@/lib/db/client";
 import { ENTRY_KINDS, type EntryKind } from "@/lib/db/schema";
+import { listEntries } from "@/lib/entries";
+import { listEras } from "@/lib/eras";
 import { getWorldBySlug } from "@/lib/worlds";
 import { saveEntryAction } from "../actions";
 
@@ -17,21 +18,23 @@ export default async function NewEntryPage({
 }) {
   const { world: worldSlug } = await params;
   const sp = await searchParams;
-  const world = await getWorldBySlug(await getDb(), worldSlug);
+  const db = await getDb();
+  const world = await getWorldBySlug(db, worldSlug);
   if (!world) notFound();
+  const [eras, entries] = await Promise.all([listEras(db, world.id), listEntries(db, world.id)]);
   const kind = (ENTRY_KINDS as readonly string[]).includes(sp.kind ?? "")
     ? (sp.kind as EntryKind)
     : "place";
   return (
     <main className="page">
-      <p className="eyebrow">
-        <Link href={`/w/${world.slug}`}>{world.name}</Link>
-      </p>
       <h1>New entry</h1>
       <EntryForm
         action={saveEntryAction.bind(null, world.slug, null)}
         cancelHref={`/w/${world.slug}`}
         initial={{ title: (sp.title ?? "").slice(0, 120), kind, status: "concept", body: "" }}
+        eras={eras}
+        titles={entries.map((e) => e.title)}
+        erasHref={`/w/${world.slug}/timeline`}
       />
     </main>
   );

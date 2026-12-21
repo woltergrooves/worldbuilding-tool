@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, ilike, inArray, ne, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, ne, or, sql } from "drizzle-orm";
 import type { Db } from "./db/client";
 import {
   entries,
@@ -175,6 +175,15 @@ export async function listEntries(
       ),
     )
     .orderBy(asc(sql`lower(${entries.title})`), asc(entries.slug));
+}
+
+/** Number of entries per world id. */
+export async function countEntries(db: Db): Promise<Map<string, number>> {
+  const rows = await db
+    .select({ worldId: entries.worldId, n: count() })
+    .from(entries)
+    .groupBy(entries.worldId);
+  return new Map(rows.map((r) => [r.worldId, r.n]));
 }
 
 export async function getBacklinks(

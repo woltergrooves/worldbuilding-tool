@@ -24,7 +24,7 @@ export function SearchResults({
         <li key={e.id}>
           <Link className="entry-link" href={`/w/${worldSlug}/e/${e.slug}`}>
             <span>
-              {e.title} <small className="muted">· {KIND_LABEL[e.kind]}</small>
+              {e.title} <small className="muted">{KIND_LABEL[e.kind]}</small>
             </span>
             <StatusBadge status={e.status} />
           </Link>

@@ -11,7 +11,6 @@ export default async function LoginPage({
   const { next } = await searchParams;
   return (
     <main className="page narrow">
-      <p className="eyebrow">Private archive</p>
       <h1>The Codex is closed</h1>
       <p className="lede">Only its keeper may enter.</p>
       <LoginForm next={safeNext(next)} />

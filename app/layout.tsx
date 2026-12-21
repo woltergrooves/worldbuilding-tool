@@ -3,10 +3,16 @@ import Link from "next/link";
 import { loginRequired } from "@/lib/auth";
 import { hasSession } from "@/lib/session";
 import { logout } from "./login/actions";
+import "@fontsource-variable/grenze-gotisch";
+import "@fontsource-variable/alegreya";
+import "@fontsource-variable/alegreya/wght-italic.css";
+import "@fontsource/alegreya-sans/400.css";
+import "@fontsource/alegreya-sans/500.css";
+import "@fontsource/alegreya-sans/700.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Codex", template: "%s · Codex" },
+  title: { default: "Codex", template: "%s, Codex" },
   description: "A private archive for the worlds you build.",
   robots: { index: false, follow: false },
   appleWebApp: { capable: true, title: "Codex", statusBarStyle: "black-translucent" },
@@ -17,8 +23,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3ead6" },
-    { media: "(prefers-color-scheme: dark)", color: "#17130f" },
+    { media: "(prefers-color-scheme: light)", color: "#dfe4dd" },
+    { media: "(prefers-color-scheme: dark)", color: "#10172b" },
   ],
 };
 

@@ -3,17 +3,10 @@ import { notFound } from "next/navigation";
 import { KindFilter } from "@/components/KindFilter";
 import { StatusBadge } from "@/components/StatusBadge";
 import { getDb } from "@/lib/db/client";
-import {
-  ENTRY_KINDS,
-  ENTRY_STATUSES,
-  type EntryKind,
-  type EntryStatus,
-} from "@/lib/db/schema";
+import { ENTRY_KINDS, ENTRY_STATUSES, type EntryKind, type EntryStatus } from "@/lib/db/schema";
 import { listEntries } from "@/lib/entries";
 import { KIND_PLURAL } from "@/lib/labels";
 import { getWorldBySlug } from "@/lib/worlds";
-
-export const dynamic = "force-dynamic";
 
 export default async function WorldPage({
   params,
@@ -34,50 +27,55 @@ export default async function WorldPage({
   const status = (ENTRY_STATUSES as readonly string[]).includes(sp.status ?? "")
     ? (sp.status as EntryStatus)
     : undefined;
-  const entries = await listEntries(db, world.id, { kind, status });
-  const filtered = Boolean(kind || status);
+  const all = await listEntries(db, world.id);
+  const entries = all.filter((e) => (!kind || e.kind === kind) && (!status || e.status === status));
 
   return (
     <main className="page">
-      <p className="eyebrow">
-        <Link href="/">All worlds</Link>
-      </p>
-      <h1>{world.name}</h1>
-      <form className="search" action={`/w/${world.slug}/search`} role="search">
-        <input type="search" name="q" placeholder="Search this world" aria-label="Search this world" />
-        <button className="btn">Search</button>
-      </form>
-      <div className="row between">
+      <h1 className="world-title">{world.name}</h1>
+      <div className="codex-tools">
+        <form className="search" action={`/w/${world.slug}/search`} role="search">
+          <input type="search" name="q" placeholder="Search this world" aria-label="Search this world" />
+          <button className="btn">Search</button>
+        </form>
         <Link className="btn primary" href={`/w/${world.slug}/new${kind ? `?kind=${kind}` : ""}`}>
           New entry
         </Link>
-        <a className="btn quiet" href={`/api/worlds/${world.slug}/export`}>
-          Export backup
-        </a>
       </div>
-      <KindFilter worldSlug={world.slug} kind={kind} status={status} />
-      {entries.length === 0 ? (
-        <p className="empty">
-          {filtered ? "Nothing here matches these filters." : "The Codex is empty. Write its first page."}
-        </p>
+      {all.length === 0 ? (
+        <div className="empty">
+          <p>
+            The Codex is empty. Start with the one thing you already know about {world.name}: a city, a war,
+            a god nobody prays to anymore.
+          </p>
+          <p>
+            Nothing yet? <Link href={`/w/${world.slug}/questions`}>Let the Questioner ask you something</Link>.
+          </p>
+        </div>
       ) : (
-        ENTRY_KINDS.filter((k) => entries.some((e) => e.kind === k)).map((k) => (
-          <section key={k} className="index-group">
-            <h2>{KIND_PLURAL[k]}</h2>
-            <ul className="entry-list">
-              {entries
-                .filter((e) => e.kind === k)
-                .map((e) => (
-                  <li key={e.id}>
-                    <Link className="entry-link" href={`/w/${world.slug}/e/${e.slug}`}>
-                      <span>{e.title}</span>
-                      <StatusBadge status={e.status} />
-                    </Link>
-                  </li>
-                ))}
-            </ul>
-          </section>
-        ))
+        <>
+          <KindFilter worldSlug={world.slug} kind={kind} status={status} />
+          {entries.length === 0 ? <p className="empty">Nothing here matches these filters.</p> : null}
+          <div className="index">
+            {ENTRY_KINDS.filter((k) => entries.some((e) => e.kind === k)).map((k) => (
+              <section key={k} className="index-group">
+                <h2>{KIND_PLURAL[k]}</h2>
+                <ul className="entry-list">
+                  {entries
+                    .filter((e) => e.kind === k)
+                    .map((e) => (
+                      <li key={e.id}>
+                        <Link className="entry-link" href={`/w/${world.slug}/e/${e.slug}`}>
+                          <span>{e.title}</span>
+                          <StatusBadge status={e.status} />
+                        </Link>
+                      </li>
+                    ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </>
       )}
     </main>
   );

@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, ilike, or } from "drizzle-orm";
 import type { Db } from "./db/client";
 import {
   ENTRY_STATUSES,
@@ -79,4 +79,20 @@ export async function saveTextFromForm(
     })
     .where(eq(texts.id, text.id));
   return {};
+}
+
+export async function searchTexts(db: Db, worldId: string, q: string): Promise<LibraryText[]> {
+  const term = q.trim();
+  if (!term) return [];
+  const pattern = `%${term.replace(/[\\%_]/g, "\\$&")}%`;
+  return db
+    .select()
+    .from(texts)
+    .where(
+      and(
+        eq(texts.worldId, worldId),
+        or(ilike(texts.title, pattern), ilike(texts.body, pattern), ilike(texts.author, pattern)),
+      ),
+    )
+    .orderBy(desc(texts.createdAt));
 }
