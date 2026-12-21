@@ -15,7 +15,7 @@ export async function saveEntryAction(
   formData: FormData,
 ): Promise<EntryFormState> {
   await requireSession();
-  const db = getDb();
+  const db = await getDb();
   const world = await getWorldBySlug(db, worldSlug);
   if (!world) notFound();
   const result = await saveEntryFromForm(db, world.id, entryId, formData);
@@ -25,7 +25,7 @@ export async function saveEntryAction(
 
 export async function deleteEntryAction(worldSlug: string, entryId: string): Promise<void> {
   await requireSession();
-  const db = getDb();
+  const db = await getDb();
   const world = await getWorldBySlug(db, worldSlug);
   if (!world) notFound();
   const entry = await getEntryById(db, entryId);

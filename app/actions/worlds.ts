@@ -9,7 +9,7 @@ export type FormState = { error?: string };
 
 export async function createWorldAction(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireSession();
-  const result = await createWorldFromForm(getDb(), formData);
+  const result = await createWorldFromForm(await getDb(), formData);
   if ("error" in result) return result;
   redirect(`/w/${result.world.slug}`);
 }

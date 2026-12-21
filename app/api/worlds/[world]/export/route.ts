@@ -10,7 +10,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ world: 
   if (!(await hasSession())) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const db = getDb();
+  const db = await getDb();
   const world = await getWorldBySlug(db, (await params).world);
   if (!world) return Response.json({ error: "World not found" }, { status: 404 });
 

@@ -250,9 +250,21 @@ button:focus-visible {
 
 .chips {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.4rem;
-  margin: 0.75rem 0;
+  margin: 0.75rem -1.25rem;
+  padding: 0 1.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.chips::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 48rem) {
+  .chips {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
 }
 .chip {
   font-family: var(--sans);
@@ -265,6 +277,8 @@ button:focus-visible {
   border-radius: 999px;
   color: var(--ink);
   text-decoration: none;
+  white-space: nowrap;
+  flex: none;
 }
 .chip[aria-current="true"] {
   background: var(--ink);
@@ -384,4 +398,9 @@ button:focus-visible {
 }
 .search input {
   flex: 1;
+}
+.eyebrow a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }

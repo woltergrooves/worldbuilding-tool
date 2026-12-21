@@ -12,7 +12,6 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.6.3",
     "@neondatabase/serverless": "^1.2.2",
     "drizzle-orm": "^0.45.4",
     "jose": "^6.3.1",
@@ -24,6 +23,7 @@
     "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@testing-library/react": "^16.3.3",
@@ -39,5 +39,8 @@
     "typescript": "^5",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

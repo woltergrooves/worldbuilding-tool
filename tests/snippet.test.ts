@@ -24,3 +24,9 @@ test("a match at the start has no leading ellipsis; no match starts at the top",
 test("line breaks are flattened", () => {
   expect(snippet("one\n\ntwo", "two")).toBe("one two");
 });
+
+test("wiki links and markdown marks are shown as plain words", () => {
+  expect(snippet("The **last king** of [[Ëlvenhof]], [[Varn|the old one]].\n\n> Quote", "king")).toBe(
+    "The last king of Ëlvenhof, the old one. Quote",
+  );
+});

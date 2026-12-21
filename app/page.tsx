@@ -6,7 +6,7 @@ import { WorldForm } from "./WorldForm";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const worlds = await listWorlds(getDb());
+  const worlds = await listWorlds(await getDb());
   return (
     <main className="page">
       <p className="eyebrow">The archive</p>

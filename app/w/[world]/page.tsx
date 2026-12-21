@@ -24,7 +24,7 @@ export default async function WorldPage({
 }) {
   const { world: worldSlug } = await params;
   const sp = await searchParams;
-  const db = getDb();
+  const db = await getDb();
   const world = await getWorldBySlug(db, worldSlug);
   if (!world) notFound();
 

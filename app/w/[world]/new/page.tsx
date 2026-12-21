@@ -17,7 +17,7 @@ export default async function NewEntryPage({
 }) {
   const { world: worldSlug } = await params;
   const sp = await searchParams;
-  const world = await getWorldBySlug(getDb(), worldSlug);
+  const world = await getWorldBySlug(await getDb(), worldSlug);
   if (!world) notFound();
   const kind = (ENTRY_KINDS as readonly string[]).includes(sp.kind ?? "")
     ? (sp.kind as EntryKind)

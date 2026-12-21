@@ -195,7 +195,14 @@ export async function searchEntries(db: Db, worldId: string, q: string): Promise
 
 /** ~`len` characters of the body around the first match of `q`, with … where trimmed. */
 export function snippet(body: string, q: string, len = 140): string {
-  const flat = body.replace(/\s+/g, " ").trim();
+  const flat = body
+    .replace(/\[\[([^\[\]|]+?)(?:\|([^\[\]]+?))?\]\]/g, (_m, target: string, label?: string) =>
+      (label ?? target).trim(),
+    )
+    .replace(/^\s{0,3}(?:#{1,6}|>|[-*+])\s+/gm, "")
+    .replace(/(\*\*|__|\*|_|`)(?=\S)(.+?)(?<=\S)\1/g, "$2")
+    .replace(/\s+/g, " ")
+    .trim();
   if (flat.length <= len) return flat;
   const term = q.trim().toLowerCase();
   const at = term ? flat.toLowerCase().indexOf(term) : -1;

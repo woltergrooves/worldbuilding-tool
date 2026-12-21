@@ -16,7 +16,7 @@ export default async function SearchPage({
 }) {
   const { world: worldSlug } = await params;
   const q = ((await searchParams).q ?? "").trim();
-  const db = getDb();
+  const db = await getDb();
   const world = await getWorldBySlug(db, worldSlug);
   if (!world) notFound();
   const results = await searchEntries(db, world.id, q);

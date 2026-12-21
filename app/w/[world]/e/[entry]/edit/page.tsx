@@ -15,7 +15,7 @@ export default async function EditEntryPage({
   params: Promise<{ world: string; entry: string }>;
 }) {
   const { world: worldSlug, entry: entrySlug } = await params;
-  const db = getDb();
+  const db = await getDb();
   const world = await getWorldBySlug(db, worldSlug);
   if (!world) notFound();
   const entry = await getEntryBySlug(db, world.id, entrySlug);
