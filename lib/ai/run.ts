@@ -26,6 +26,9 @@ export function explain(error: unknown): string {
   if (/\bcard\b/i.test(message)) {
     return "The AI needs a card on your Vercel account before it starts. Add one under AI Gateway in Vercel, then try again.";
   }
+  if (status === 403 && /free.?tier/i.test(message)) {
+    return "Vercel’s free credit does not cover this AI model. Buy some credit under AI Gateway in Vercel, then try again.";
+  }
   if (status === 402 || /credit|billing|payment/i.test(message)) {
     return "The AI has no credit left. Add credit under AI Gateway in Vercel, then try again.";
   }
